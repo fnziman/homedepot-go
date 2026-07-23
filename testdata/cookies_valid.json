@@ -1,0 +1,14 @@
+[
+  {
+    "name": "THD_CUSTOMER",
+    "value": "eyJ1IjoidGVzdC11c2VyLTAwMCIsImkiOiJmYWtlLWF1dGgtdG9rZW4iLCJ0IjoiYWNjdC0wMDAifQ==.stub.stub",
+    "domain": ".homedepot.com",
+    "path": "/"
+  },
+  {
+    "name": "session-id",
+    "value": "sess-abc-0000000000",
+    "domain": ".homedepot.com",
+    "path": "/"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "orderNumber": "",
+  "customerAccountId": "acct-000",
+  "userId": "test-user-000",
+  "orderOrigin": "instore",
+  "statusDescription": "Complete",
+  "salesDate": "2026-06-02T00:00:00Z",
+  "subTotalAmount": 25.00,
+  "taxTotalAmount": 2.50,
+  "grandTotalAmount": 27.50,
+  "storeNumber": "0000",
+  "storeName": "Test Store",
+  "fulfillmentGroups": [
+    {
+      "lineItems": [
+        {
+          "thdSku": "000-000-002",
+          "lineId": "1",
+          "description": "Sample Paint, 1 Gallon",
+          "unitPrice": 25.00,
+          "totalPrice": 25.00,
+          "currentQuantity": 1,
+          "orginalOrderedQuantity": 1,
+          "cancelledQuantity": 0
+        }
+      ]
+    }
+  ]
+}

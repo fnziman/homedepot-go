@@ -1,0 +1,8 @@
+*.test
+*.out
+/vendor/
+.env
+.env.local
+/coverage.txt
+/tmp/
+.DS_Store

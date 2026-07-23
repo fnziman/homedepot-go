@@ -1,0 +1,51 @@
+{
+  "orderNumber": "WD-000-0001",
+  "customerAccountId": "acct-000",
+  "userId": "test-user-000",
+  "orderOrigin": "online",
+  "statusDescription": "Delivered",
+  "salesDate": "2026-06-01T00:00:00Z",
+  "subTotalAmount": 39.99,
+  "taxTotalAmount": 3.00,
+  "grandTotalAmount": 42.99,
+  "shippingCharge": 0,
+  "deliveryCharge": 0,
+  "storeNumber": "0000",
+  "storeName": "Online",
+  "fulfillmentGroups": [
+    {
+      "lineItems": [
+        {
+          "thdSku": "000-000-000",
+          "lineId": "1",
+          "skuNumber": "SKU-000",
+          "modelNumber": "MODEL-0",
+          "brandName": "Test Brand",
+          "description": "Sample Hammer",
+          "unitPrice": 19.99,
+          "totalPrice": 19.99,
+          "shippingCharge": 0,
+          "currentQuantity": 1,
+          "orginalOrderedQuantity": 1,
+          "cancelledQuantity": 0,
+          "isGiftCard": false,
+          "imageUrl": "https://example.invalid/hammer.jpg",
+          "upcCode": "000000000001",
+          "statusDescription": "Delivered"
+        },
+        {
+          "thdSku": "000-000-001",
+          "lineId": "2",
+          "brandName": "Test Brand",
+          "description": "Sample Nails, 100-pack",
+          "unitPrice": 20.00,
+          "totalPrice": 20.00,
+          "currentQuantity": 2,
+          "orginalOrderedQuantity": 2,
+          "cancelledQuantity": 1,
+          "statusDescription": "Partial"
+        }
+      ]
+    }
+  ]
+}
