@@ -28,6 +28,7 @@ type OrderDetail struct {
 	SubTotalAmount    float64            `json:"subTotalAmount"`
 	TaxTotalAmount    float64            `json:"taxTotalAmount"`
 	GrandTotalAmount  float64            `json:"grandTotalAmount"`
+	ReturnTotal       float64            `json:"returnTotal"` // negative sum of returned amounts; 0 when nothing was returned
 	ShippingCharge    float64            `json:"shippingCharge"`
 	DeliveryCharge    float64            `json:"deliveryCharge"`
 	StoreNumber       string             `json:"storeNumber"`
@@ -68,6 +69,12 @@ type LineItem struct {
 	CurrentQuantity    float64 `json:"currentQuantity"`
 	OriginalOrderedQty float64 `json:"orginalOrderedQuantity"` // sic — upstream typo
 	CancelledQuantity  float64 `json:"cancelledQuantity"`
+	// Returned* describe units returned after purchase. A returned unit
+	// leaves CurrentQuantity and TotalPrice, so the original charge for the
+	// line is TotalPrice + ReturnedTotalPrice.
+	ReturnedQuantity   float64 `json:"returnedQuantity"`
+	ReturnedUnitPrice  float64 `json:"returnedUnitPrice"`
+	ReturnedTotalPrice float64 `json:"returnedTotalPrice"`
 	IsGiftCard         bool    `json:"isGiftCard"`
 	ImageURL           string  `json:"imageUrl"`
 	UPCCode            string  `json:"upcCode"`

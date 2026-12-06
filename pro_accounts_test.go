@@ -170,3 +170,31 @@ func TestGetOrder_ParsesNumericDetailFields(t *testing.T) {
 		t.Errorf("Description = %q, want Sample Item (other fields must still decode)", items[0].Description)
 	}
 }
+
+// A returned line reports totalPrice 0 and currentQuantity 0; what was
+// originally charged moves to the returned* fields. Callers need them to
+// price a fully returned order's original charge.
+func TestGetOrder_ParsesReturnedLineFields(t *testing.T) {
+	client, srv := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"orderNumber":"WN000002","orderOrigin":"Online","grandTotalAmount":0,"returnTotal":-220.17,
+			"fulfillmentGroups":[{"lineItems":[{"skuNumber":1001,"description":"Sample Item","unitPrice":200,"totalPrice":0,
+			"currentQuantity":0,"orginalOrderedQuantity":1,"returnedQuantity":1,"returnedUnitPrice":200,"returnedTotalPrice":200}]}]}`))
+	})
+	defer srv.Close()
+
+	detail, err := client.GetOrder(context.Background(), OrderSummary{OrderOrigin: "online", OrderNumbers: []string{"WN000002"}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if detail.ReturnTotal != -220.17 {
+		t.Errorf("ReturnTotal = %v, want -220.17", detail.ReturnTotal)
+	}
+	items := detail.AllLineItems()
+	if len(items) != 1 {
+		t.Fatalf("expected 1 item, got %d", len(items))
+	}
+	it := items[0]
+	if it.ReturnedQuantity != 1 || it.ReturnedUnitPrice != 200 || it.ReturnedTotalPrice != 200 {
+		t.Errorf("returned fields = %v/%v/%v, want 1/200/200", it.ReturnedQuantity, it.ReturnedUnitPrice, it.ReturnedTotalPrice)
+	}
+}
