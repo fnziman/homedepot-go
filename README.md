@@ -128,6 +128,7 @@ or
 - **24-month history cap** — Home Depot's API only returns orders from roughly the last 24 months regardless of `startDate`. Older orders are not accessible via this API.
 - **No programmatic login** — homedepot.com uses Akamai anti-bot protection that blocks headless browsers. Cookie replay works; automated login does not. Every ~30 days (or on any MFA step-up) you'll need to re-export cookies.
 - **Two response schemas** — Online orders (`orderOrigin: "online"`) and in-store purchases (`orderOrigin: "instore"`) return the same top-level shape but with different key populations. `GetOrder` handles the routing; `OrderDetail.AllLineItems()` flattens both.
+- **Pro (B2B) accounts** — Order history and online order details require `customerAccountId` (from the `THD_CUSTOMER` cookie), which the client always sends. Pro responses return store, register, transaction, and SKU numbers as JSON numbers (decoded into the same string fields) and label in-store receipts with the store name (e.g. `"#0100, Sample Store"`) instead of `"instore"`; use `OrderSummary.IsInstore()` rather than comparing `OrderOrigin`.
 - **`orginalOrderedQuantity` typo** — the upstream JSON key really is spelled that way (missing the "i"). We expose it as `LineItem.OriginalOrderedQty`.
 
 ## Development

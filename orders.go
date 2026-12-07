@@ -73,11 +73,15 @@ func (c *Client) listOrdersInRange(ctx context.Context, start, end time.Time) ([
 func (c *Client) fetchHistoryPage(ctx context.Context, start, end time.Time, page, pageSize int) (orderHistoryResponse, error) {
 	body := orderHistoryRequest{
 		OrderHistoryRequest: orderHistoryRequestBody{
-			PageSize:   pageSize,
-			PageNumber: page,
-			StartDate:  start.Format(dateLayout),
-			EndDate:    end.Format(dateLayout),
-			Timezone:   c.timezone,
+			CustomerAccountID: c.creds.CustomerAccountID,
+			PageSize:          pageSize,
+			PageNumber:        page,
+			StartDate:         start.Format(dateLayout),
+			EndDate:           end.Format(dateLayout),
+			SortBy:            "salesDate",
+			SortOrder:         "desc",
+			SearchType:        "ORDERS",
+			Timezone:          c.timezone,
 		},
 	}
 	path := fmt.Sprintf("/oms/customer/order/v1/user/%s/orderhistory", c.creds.UserID)
@@ -97,12 +101,13 @@ func (c *Client) fetchHistoryPage(ctx context.Context, start, end time.Time, pag
 }
 
 // GetOrder fetches full detail for a single order summary. Routes to the
-// online or in-store /orderdetails variant based on summary.OrderOrigin.
+// online or in-store /orderdetails variant based on summary.OrderOrigin
+// (see OrderSummary.IsInstore for Pro accounts' store-labelled receipts).
 func (c *Client) GetOrder(ctx context.Context, summary OrderSummary) (OrderDetail, error) {
-	switch summary.OrderOrigin {
-	case "online":
+	switch {
+	case summary.OrderOrigin == "online":
 		return c.getOnlineOrder(ctx, summary)
-	case "instore":
+	case summary.IsInstore():
 		return c.getInstoreOrder(ctx, summary)
 	default:
 		return OrderDetail{}, fmt.Errorf("home depot GetOrder: unknown orderOrigin %q", summary.OrderOrigin)
@@ -118,6 +123,8 @@ func (c *Client) getOnlineOrder(ctx context.Context, s OrderSummary) (OrderDetai
 		OrderDetailsRequest: orderDetailsOnlineBody{
 			SearchType:            "online",
 			OrderNumber:           orderNum,
+			CustomerAccountID:     c.creds.CustomerAccountID,
+			GroupAndSortBy:        &groupAndSortBy{GroupBy: "fulfillmentType", FilterResponse: true},
 			RequestOriginatedFrom: "purchaseHistory",
 			Timezone:              c.timezone,
 		},

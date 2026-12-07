@@ -4,7 +4,7 @@ package homedepot
 // deliberately small — this is only what's needed to (a) render a listing and
 // (b) request full details later.
 type OrderSummary struct {
-	OrderOrigin    string   `json:"orderOrigin"` // "online" or "instore"
+	OrderOrigin    string   `json:"orderOrigin"` // "online", "instore", or a store label on Pro accounts
 	OrderNumbers   []string `json:"orderNumbers"`
 	SalesDate      string   `json:"salesDate"`
 	StoreNumber    string   `json:"storeNumber"`
@@ -28,6 +28,7 @@ type OrderDetail struct {
 	SubTotalAmount    float64            `json:"subTotalAmount"`
 	TaxTotalAmount    float64            `json:"taxTotalAmount"`
 	GrandTotalAmount  float64            `json:"grandTotalAmount"`
+	ReturnTotal       float64            `json:"returnTotal"` // negative sum of returned amounts; 0 when nothing was returned
 	ShippingCharge    float64            `json:"shippingCharge"`
 	DeliveryCharge    float64            `json:"deliveryCharge"`
 	StoreNumber       string             `json:"storeNumber"`
@@ -68,6 +69,12 @@ type LineItem struct {
 	CurrentQuantity    float64 `json:"currentQuantity"`
 	OriginalOrderedQty float64 `json:"orginalOrderedQuantity"` // sic — upstream typo
 	CancelledQuantity  float64 `json:"cancelledQuantity"`
+	// Returned* describe units returned after purchase. A returned unit
+	// leaves CurrentQuantity and TotalPrice, so the original charge for the
+	// line is TotalPrice + ReturnedTotalPrice.
+	ReturnedQuantity   float64 `json:"returnedQuantity"`
+	ReturnedUnitPrice  float64 `json:"returnedUnitPrice"`
+	ReturnedTotalPrice float64 `json:"returnedTotalPrice"`
 	IsGiftCard         bool    `json:"isGiftCard"`
 	ImageURL           string  `json:"imageUrl"`
 	UPCCode            string  `json:"upcCode"`
@@ -91,12 +98,20 @@ type orderHistoryRequest struct {
 	OrderHistoryRequest orderHistoryRequestBody `json:"orderHistoryRequest"`
 }
 
+// orderHistoryRequestBody mirrors what homedepot.com sends. Pro (B2B)
+// accounts reject requests that omit customerAccountId or the sort/search
+// fields; consumer accounts accept them.
 type orderHistoryRequestBody struct {
-	PageSize   int    `json:"pageSize"`
-	PageNumber int    `json:"pageNumber"`
-	StartDate  string `json:"startDate"`
-	EndDate    string `json:"endDate"`
-	Timezone   string `json:"timezone"`
+	CustomerAccountID string `json:"customerAccountId,omitempty"`
+	PageSize          int    `json:"pageSize"`
+	PageNumber        int    `json:"pageNumber"`
+	StartDate         string `json:"startDate"`
+	EndDate           string `json:"endDate"`
+	SortBy            string `json:"sortBy"`
+	SortOrder         string `json:"sortOrder"`
+	SearchType        string `json:"searchType"`
+	SearchValue       string `json:"searchValue"`
+	Timezone          string `json:"timezone"`
 }
 
 type orderHistoryResponse struct {
@@ -109,10 +124,12 @@ type orderDetailsOnlineRequest struct {
 }
 
 type orderDetailsOnlineBody struct {
-	SearchType            string `json:"searchType"`
-	OrderNumber           string `json:"orderNumber"`
-	RequestOriginatedFrom string `json:"requestOriginatedFrom"`
-	Timezone              string `json:"timezone"`
+	SearchType            string          `json:"searchType"`
+	OrderNumber           string          `json:"orderNumber"`
+	CustomerAccountID     string          `json:"customerAccountId,omitempty"`
+	GroupAndSortBy        *groupAndSortBy `json:"groupAndSortBy,omitempty"`
+	RequestOriginatedFrom string          `json:"requestOriginatedFrom"`
+	Timezone              string          `json:"timezone"`
 }
 
 type orderDetailsInstoreRequest struct {
